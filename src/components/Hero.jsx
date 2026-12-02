@@ -8,30 +8,28 @@ import { heroTypingWords, APP_DOWNLOAD_LINK } from '../data/index.js';
  * Features theme-aware ambient backdrop gradients, GSAP entrance timeline,
  * dynamic typewriter cycling, and an interactive primary CTA.
  */
-const Hero = () => {
+const Hero = ({ startAnimation = true }) => {
   const heroRef = useRef(null);
   const headlineRef = useRef(null);
   const ctaRef = useRef(null);
 
   useEffect(() => {
+    if (!startAnimation) return;
     const ctx = gsap.context(() => {
-      gsap.from(headlineRef.current, {
-        y: 36,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-      });
-      gsap.from(ctaRef.current, {
-        y: 26,
-        opacity: 0,
-        duration: 0.9,
-        delay: 0.18,
-        ease: 'power3.out',
-      });
+      gsap.fromTo(
+        headlineRef.current,
+        { y: 32, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.95, ease: 'power3.out' }
+      );
+      gsap.fromTo(
+        ctaRef.current,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.85, delay: 0.16, ease: 'power3.out' }
+      );
     }, heroRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [startAnimation]);
 
   const [wordIdx, setWordIdx] = useState(0);
   const [charCount, setCharCount] = useState(0);

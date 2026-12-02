@@ -16,8 +16,10 @@ import PassengerReviews from './components/PassengerReviews';
 import BlogSection from './components/BlogSection';
 import DownloadApp from './components/DownloadApp';
 import Footer from './components/Footer';
+import WelcomeModal from './components/WelcomeModal';
 
 export default function App() {
+  const [showWelcomeModal, setShowWelcomeModal] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const progressBarRef = useRef(null);
 
@@ -126,6 +128,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen relative bg-white dark:bg-[#070b14] text-[#121212] dark:text-slate-100 transition-colors duration-300">
+      {/* ── Initial Educational Loading Modal ── */}
+      {showWelcomeModal && (
+        <WelcomeModal onComplete={() => setShowWelcomeModal(false)} />
+      )}
+
       {/* ── Sleek Top Scroll Progress Bar ── */}
       <div className="fixed top-0 left-0 right-0 h-[3px] z-[90] pointer-events-none bg-transparent">
         <div
@@ -139,7 +146,7 @@ export default function App() {
       <Navbar />
 
       {/* ── Hero Section with Animated Typewriter ── */}
-      <Hero />
+      <Hero startAnimation={!showWelcomeModal} />
 
       {/* ── Interactive Booking Widget ── */}
       <BookingWidget />
