@@ -2,10 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 
+/*
+ * Garibook Theme Design Tokens (Light & Dark)
+ */
+:root {
+  --gb-bg-page: #ffffff;
+  --gb-bg-subtle: #f8f9fa;
+  --gb-bg-card: #ffffff;
+  --gb-bg-service-card: #f5f8ff;
+  --gb-service-notch: #ffffff;
+  --gb-text-primary: #121212;
+  --gb-text-secondary: #4b5563;
+  --gb-text-muted: #6b7280;
+  --gb-border: #e5e7eb;
+  --gb-accent: #0e52ff;
+  --gb-accent-hover: #0038c4;
+  --gb-yellow: #fdd300;
+  --gb-card-shadow: 0 8px 28px -6px rgba(15, 38, 71, 0.07);
+  --gb-card-shadow-hover: 0 22px 48px -12px rgba(14, 82, 255, 0.16), 0 8px 20px -8px rgba(15, 38, 71, 0.08);
+}
+
+html.dark {
+  --gb-bg-page: #070b14;
+  --gb-bg-subtle: #0c1322;
+  --gb-bg-card: #111a2e;
+  --gb-bg-service-card: #111a2e;
+  --gb-service-notch: #f8fafc;
+  --gb-text-primary: #f8fafc;
+  --gb-text-secondary: #cbd5e1;
+  --gb-text-muted: #94a3b8;
+  --gb-border: rgba(148, 163, 184, 0.16);
+  --gb-accent: #3b82f6;
+  --gb-accent-hover: #2563eb;
+  --gb-yellow: #fdd300;
+  --gb-card-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45);
+  --gb-card-shadow-hover: 0 24px 52px -12px rgba(14, 82, 255, 0.28), 0 0 0 1px rgba(59, 130, 246, 0.35);
+}
+
+/*
  * Base Reset & Typography Setup
- * I'm setting up Poppins for the body and Montserrat for all headings 
- * so the typography matches the real Garibook site 100%.
  */
 *,
 *::before,
@@ -19,23 +54,43 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: var(--gb-bg-page);
 }
 
 body {
   font-family: 'Poppins', system-ui, -apple-system, sans-serif;
-  color: #121212;
-  background: #ffffff;
+  color: var(--gb-text-primary);
+  background-color: var(--gb-bg-page);
   overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Montserrat', 'Poppins', sans-serif;
 }
 
-/* 
+/*
+ * Custom Subtle Scrollbar
+ */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--gb-bg-subtle);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(14, 82, 255, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 82, 255, 0.65);
+}
+
+/*
  * Navbar Active & Hover Link Indicator
- * The live Garibook site animates an underline underneath the active or hovered navigation link.
- * I created this pseudo-element that starts at 0 width and expands smoothly to 100% width on hover or when active.
  */
 .nav-theme-link {
   position: relative;
@@ -51,10 +106,10 @@ h1, h2, h3, h4, h5, h6 {
   left: 50%;
   width: 0;
   height: 3px;
-  background-color: #0e52ff;
+  background-color: var(--gb-accent);
   transform: translateX(-50%);
   border-radius: 9999px;
-  transition: all 0.4s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
 }
 
 .nav-theme-link:hover::after {
@@ -62,12 +117,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .nav-theme-link:hover {
-  color: #0e52ff !important;
+  color: var(--gb-accent) !important;
 }
 
-/* 
- * Animated City Skyline in the Stats Section
- * I'm looping the background city illustration seamlessly across the screen.
+/*
+ * Animated City Skyline in Stats Section
  */
 @keyframes moveCity {
   0% {
@@ -78,29 +132,64 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* 
- * Service Card Interactive Animation (Matches Garibook live site)
- * When a user hovers or clicks on a card, the card turns royal blue,
- * text becomes white, and a white tab notch slides out on the left behind the car illustration.
+/*
+ * Service Card Interactive Animation (Light & Dark Theme Aware)
  */
 .box-item-wrap-one {
-  background: #f5f8ff;
+  background: var(--gb-bg-service-card);
+  border: 1px solid var(--gb-border);
   padding: 36px;
   min-height: 350px;
-  border-radius: 16px;
+  border-radius: 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  transition: all 0.4s ease;
   cursor: pointer;
   position: relative;
   overflow: hidden;
   opacity: 1 !important;
+  box-shadow: var(--gb-card-shadow);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.4s ease,
+    border-color 0.35s ease,
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.box-item-wrap-one::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 80%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .box-item-wrap-one.active,
 .box-item-wrap-one:hover {
-  background: #0e52ff !important;
+  background: linear-gradient(135deg, #0e52ff 0%, #0038c4 100%) !important;
+  border-color: rgba(59, 130, 246, 0.65) !important;
+  transform: translateY(-8px);
+  box-shadow: 0 24px 48px -12px rgba(14, 82, 255, 0.42);
+}
+
+.box-item-wrap-one:hover::before {
+  transform: translateX(125%);
+}
+
+.box-item-wrap-one h5 {
+  transition: color 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.box-item-wrap-one p {
+  transition: color 0.3s ease;
 }
 
 .box-item-wrap-one.active h5,
@@ -116,34 +205,102 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 24px;
 }
 
+.box-iwo-img img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .box-iwo-img::after {
   position: absolute;
   content: "";
   height: 86px;
-  background: #ffffff;
+  background: var(--gb-service-notch);
   left: -36px;
   top: -12px;
   border-top-right-radius: 16px;
   border-bottom-right-radius: 16px;
   z-index: -1;
-  transition: all 0.4s ease;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
   width: 0;
 }
 
 .box-item-wrap-one.active .box-iwo-img::after,
 .box-item-wrap-one:hover .box-iwo-img::after {
-  width: 130px;
+  width: 132px;
 }
 
 .box-item-wrap-one.active .box-iwo-img img,
 .box-item-wrap-one:hover .box-iwo-img img {
-  transform: translateX(18px);
-  transition: transform 0.4s ease;
+  transform: translateX(18px) scale(1.04);
 }
 
-/* 
- * Utility helpers: Hiding scrollbars for carousel navigation
+/*
+ * Reusable Elevated Card Transitional Effects
  */
+.gb-card {
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--gb-card-shadow);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+  will-change: transform;
+}
+
+.gb-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--gb-card-shadow-hover);
+}
+
+/* Subtle diagonal glass sheen sweep across cards on hover */
+.gb-card-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 25;
+}
+
+.gb-card-sheen:hover::before {
+  left: 150%;
+}
+
+/* Expanding bottom accent bar on card hover */
+.gb-card-accent-bar {
+  position: relative;
+}
+
+.gb-card-accent-bar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0e52ff 0%, #3b82f6 55%, #fdd300 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 30;
+}
+
+.gb-card-accent-bar:hover::after {
+  transform: scaleX(1);
+}
+
+/* Utility helpers */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -152,7 +309,6 @@ h1, h2, h3, h4, h5, h6 {
   display: none;
 }
 
-/* Text clamp utilities for blog and news cards */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -167,22 +323,21 @@ h1, h2, h3, h4, h5, h6 {
   overflow: hidden;
 }
 
-/* Responsive images */
 img {
   max-width: 100%;
   height: auto;
 }
 
-/* 
- * Slide Down Animation for Sticky Navbar
- * When I scroll down past the hero section, the navbar fixes to the top
- * and slides down smoothly with a subtle drop shadow.
+/*
+ * UI Micro-Animations (Sticky Navbar, Tab Panels, Popups, Float)
  */
 @keyframes slideDown {
   0% {
+    opacity: 0;
     transform: translateY(-100%);
   }
   100% {
+    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -191,10 +346,64 @@ img {
   animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* 
+@keyframes panelEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-panel-enter {
+  animation: panelEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes popupEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popup-enter {
+  animation: popupEnter 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeInModal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeInModal 0.25s ease-out forwards;
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 5.5s ease-in-out infinite;
+}
+
+/*
  * Footer Link Hover Underline Animation
- * Matches the Garibook site where hovering over any footer link draws
- * a thin white underline from right to left smoothly.
  */
 .hover-style-link {
   position: relative;
@@ -219,49 +428,108 @@ img {
   right: auto;
 }
 
-/* 
- * Smooth Scroll-Triggered Slide-Up Animations (AOS Custom Enhancement)
- * I crafted these CSS transitions to give that authentic "sliding down to up" feel
- * when scrolling through the sections and cards on the page.
+/*
+ * Smooth Scroll-Triggered Section & Card Reveals
+ * Overrides default AOS rules with cohesive cubic-bezier physics
  */
 [data-aos="fade-up"] {
   opacity: 0;
-  transform: translateY(50px);
+  transform: translate3d(0, 44px, 0) scale(0.985);
   transition-property: transform, opacity;
-  transition-duration: 0.8s;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 0.85s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
 [data-aos="fade-up"].aos-animate {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+[data-aos="fade-down"] {
+  opacity: 0;
+  transform: translate3d(0, -32px, 0);
+  transition-property: transform, opacity;
+  transition-duration: 0.85s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+[data-aos="fade-down"].aos-animate {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+[data-aos="fade-left"] {
+  opacity: 0;
+  transform: translate3d(44px, 0, 0);
+  transition-property: transform, opacity;
+  transition-duration: 0.85s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+[data-aos="fade-left"].aos-animate {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+[data-aos="fade-right"] {
+  opacity: 0;
+  transform: translate3d(-44px, 0, 0);
+  transition-property: transform, opacity;
+  transition-duration: 0.85s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+[data-aos="fade-right"].aos-animate {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 [data-aos="zoom-in"] {
   opacity: 0;
-  transform: scale(0.92) translateY(30px);
+  transform: scale(0.91) translate3d(0, 28px, 0);
   transition-property: transform, opacity;
-  transition-duration: 0.8s;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 0.85s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
 [data-aos="zoom-in"].aos-animate {
   opacity: 1;
-  transform: scale(1) translateY(0);
+  transform: scale(1) translate3d(0, 0, 0);
 }
 
 [data-aos="flip-right"] {
   opacity: 0;
-  transform: perspective(2000px) rotateY(20deg) translateY(20px);
+  transform: perspective(1800px) rotateY(16deg) translate3d(0, 24px, 0) scale(0.96);
   transition-property: transform, opacity;
-  transition-duration: 0.8s;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
 [data-aos="flip-right"].aos-animate {
   opacity: 1;
-  transform: perspective(2000px) rotateY(0) translateY(0);
+  transform: perspective(1800px) rotateY(0) translate3d(0, 0, 0) scale(1);
+}
+
+/* Respect accessibility reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-subtle-float,
+  .animate-slide-down,
+  .animate-panel-enter,
+  .animate-popup-enter {
+    animation: none !important;
+  }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
@@ -19,63 +19,122 @@ import Footer from './components/Footer';
 
 export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const progressBarRef = useRef(null);
 
-  // I initialize AOS and also use an IntersectionObserver to make sure
-  // every element slides up smoothly from bottom to top as the user scrolls down!
+  // Initialize AOS, IntersectionObserver, and MutationObserver so both initial
+  // and dynamically mounted elements (e.g., inside tabs) reveal smoothly on scroll
   useEffect(() => {
     AOS.init({
-      duration: 800,
-      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      duration: 850,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       once: false,
       mirror: false,
       offset: 50,
     });
 
-    // Refresh AOS once all images and elements finish rendering
     const handleLoad = () => AOS.refresh();
     window.addEventListener('load', handleLoad);
 
-    // Custom IntersectionObserver ensuring slide-up effects trigger 100% reliably
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
+          const target = entry.target;
+          const delayAttr = target.getAttribute('data-aos-delay');
           if (entry.isIntersecting) {
-            entry.target.classList.add('aos-animate');
+            if (delayAttr) {
+              target.style.transitionDelay = `${delayAttr}ms`;
+            }
+            target.classList.add('aos-animate');
           } else {
-            // When scrolling back up above the element, reset so it re-slides on the next scroll down
             const rect = entry.boundingClientRect;
             if (rect.top > window.innerHeight) {
-              entry.target.classList.remove('aos-animate');
+              target.style.transitionDelay = '0ms';
+              target.classList.remove('aos-animate');
             }
           }
         });
       },
       {
-        threshold: 0.1,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: 0.08,
+        rootMargin: '0px 0px -36px 0px',
       }
     );
 
-    const animatedElements = document.querySelectorAll('[data-aos]');
-    animatedElements.forEach((el) => observer.observe(el));
+    const observeAllAnimated = () => {
+      const elements = document.querySelectorAll('[data-aos]');
+      elements.forEach((el) => observer.observe(el));
+    };
+
+    observeAllAnimated();
+
+    // Re-observe dynamically rendered tab panels or interactive widgets without scanning text ticks
+    const mutationObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.addedNodes.length === 0) continue;
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType !== 1) return;
+          if (node.matches?.('[data-aos]')) {
+            observer.observe(node);
+          }
+          node.querySelectorAll?.('[data-aos]').forEach((el) => observer.observe(el));
+        });
+      }
+    });
+
+    mutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
 
     return () => {
       window.removeEventListener('load', handleLoad);
       observer.disconnect();
+      mutationObserver.disconnect();
     };
   }, []);
 
-  // I track scrolling to toggle the "Scroll to Top" button
+  // Track scroll progress bar via rAF + toggle Scroll-to-Top button visibility
   useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 200);
+    let rafId = null;
+
+    const updateScrollState = () => {
+      const scrollY = window.scrollY;
+      setShowScrollTop(scrollY > 240);
+
+      if (progressBarRef.current) {
+        const docHeight =
+          document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = docHeight > 0 ? Math.min(scrollY / docHeight, 1) : 0;
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+      rafId = null;
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateScrollState);
+      }
+    };
+
+    updateScrollState();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
-    <div className="min-h-screen relative bg-white">
+    <div className="min-h-screen relative bg-white dark:bg-[#070b14] text-[#121212] dark:text-slate-100 transition-colors duration-300">
+      {/* ── Sleek Top Scroll Progress Bar ── */}
+      <div className="fixed top-0 left-0 right-0 h-[3px] z-[90] pointer-events-none bg-transparent">
+        <div
+          ref={progressBarRef}
+          className="h-full origin-left bg-gradient-to-r from-[#0e52ff] via-[#3b82f6] to-[#fdd300] shadow-[0_0_10px_rgba(14,82,255,0.45)]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </div>
+
       {/* ── Fixed Sticky Navbar ── */}
       <Navbar />
 
@@ -91,10 +150,10 @@ export default function App() {
       {/* ── Tabbed Services Section ── */}
       <Services />
 
-      {/* ── Freedom in Every Journey Dark Section ── */}
+      {/* ── Freedom in Every Journey Dark Showcase ── */}
       <FreedomSection />
 
-      {/* ── More Than Miles – People Together ── */}
+      {/* ── More Than Miles - People Together ── */}
       <PeopleTogether />
 
       {/* ── From Booking to Arrival Bento Grid ── */}
@@ -118,24 +177,27 @@ export default function App() {
       {/* ── Full 4-Tier Footer ── */}
       <Footer />
 
-      {/* ── Floating Action Buttons (Positioned to match Garibook live site) ── */}
-      {/* 1. Scroll to Top (Blue Square Button with White Up Arrow) */}
-      {showScrollTop && (
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-[97px] right-6 sm:right-9 z-50 w-11 h-11 rounded-lg bg-[#0e52ff] hover:bg-[#0038c4] text-white flex items-center justify-center shadow-lg transition-all duration-300 active:scale-95"
-          aria-label="Scroll to top"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-          </svg>
-        </button>
-      )}
-      
-      {/* 2. Floating Support Chat (Blue Circular Button with Chat Bubble Icon) */}
+      {/* ── Floating Action Buttons ── */}
+      {/* 1. Scroll to Top (Smooth fade + slide entrance/exit) */}
       <button
         type="button"
-        className="fixed bottom-[32px] right-6 sm:right-9 z-50 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#0e52ff] hover:bg-[#0038c4] text-white flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className={`fixed bottom-[97px] right-6 sm:right-9 z-50 w-11 h-11 rounded-xl bg-[#0e52ff] hover:bg-[#0038c4] text-white flex items-center justify-center shadow-lg dark:shadow-[0_10px_28px_rgba(14,82,255,0.4)] transition-all duration-300 active:scale-95 ${
+          showScrollTop
+            ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+            : 'opacity-0 translate-y-4 scale-90 pointer-events-none'
+        }`}
+        aria-label="Scroll to top"
+      >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+      </button>
+
+      {/* 2. Floating Support Chat */}
+      <button
+        type="button"
+        className="fixed bottom-[32px] right-6 sm:right-9 z-50 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#0e52ff] hover:bg-[#0038c4] text-white flex items-center justify-center shadow-2xl dark:shadow-[0_10px_30px_rgba(14,82,255,0.5)] transition-all duration-300 hover:scale-110 active:scale-95"
         aria-label="Support Chat"
       >
         <svg className="w-6 h-6 sm:w-7 sm:h-7" fill="currentColor" viewBox="0 0 24 24">
